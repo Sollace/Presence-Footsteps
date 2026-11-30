@@ -4,7 +4,7 @@ buildscript {
     }
 }
 plugins {
-    id "net.fabricmc.fabric-loom" version "1.15-SNAPSHOT"
+    id "net.fabricmc.fabric-loom" version "1.16-SNAPSHOT"
     id 'maven-publish'
     id 'com.modrinth.minotaur' version '2.+'
     id 'org.ajoberstar.reckon' version '0.13.1'
@@ -31,7 +31,7 @@ reckon {
 }
 
 outlet {
-    allowSnapshotsForProject = true
+    allowSnapshotsForProject = false
     mcVersionRange = project.minecraft_version_range
 }
 
