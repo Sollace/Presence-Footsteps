@@ -3,6 +3,8 @@ package eu.ha3.presencefootsteps.util;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -88,5 +90,11 @@ public interface ResourceUtils {
                 })
                 .filter(Objects::nonNull)
                 .toArray(Map.Entry[]::new));
+    }
+
+    static Path combinePaths(Path parentDirectory, String subPath) {
+        Path root = FileSystems.getDefault().getRootDirectories().iterator().next();
+        Path name = root.resolve(subPath).normalize();
+        return parentDirectory.resolve(root.relativize(name)).normalize();
     }
 }
