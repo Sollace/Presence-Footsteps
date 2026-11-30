@@ -186,7 +186,7 @@ class PFOptionsScreen extends GameGui {
                                     Acoustic.CODEC.encodeStart(JsonOps.INSTANCE, acoustic.getValue()).resultOrPartial(error -> {
                                         PresenceFootsteps.logger.error("Error whilst exporting acoustic: " + error);
                                     }).ifPresent(json -> {
-                                        try (var writer = new JsonWriter(Files.newBufferedWriter(loc.resolve(acoustic.getKey().toLowerCase(Locale.ROOT) + ".json")))) {
+                                        try (var writer = new JsonWriter(Files.newBufferedWriter(ResourceUtils.combinePaths(loc, acoustic.getKey().toLowerCase(Locale.ROOT) + ".json")))) {
                                             writer.setFormattingStyle(FormattingStyle.PRETTY);
                                             Streams.write(json, writer);
                                         } catch (IOException e) {
