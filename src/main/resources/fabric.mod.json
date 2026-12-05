@@ -11,7 +11,7 @@
     "sources": "https://github.com/Sollace/Presence-Footsteps",
     "issues": "https://github.com/Sollace/Presence-Footsteps/issues"
   },
-  "license": "MIT",
+  "license": "Polyform V1",
   "icon": "logo.png",
   "environment": "client",
   "entrypoints": {
