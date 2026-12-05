@@ -52,25 +52,22 @@ public class PFDebugHud implements DebugScreenEntry {
                 "",
                 ChatFormatting.UNDERLINE + "Presence Footsteps " + FabricLoader.getInstance().getModContainer("presencefootsteps").get().getMetadata().getVersion(),
                 String.format("Enabled: %s, Multiplayer: %s, Running: %s", config.getEnabled(), config.getEnabledMP(), engine.isRunning(client)),
-                String.format("Volume: Global[G: %s%%, W: %s%%, F: %s%%]",
+                String.format("Volume[Global: %s%%, Wet: %s%%, Foliage: %s%%]",
                         config.getGlobalVolume(),
-                        config.wetSoundsVolume,
-                        config.foliageSoundsVolume
+                        config.wetSoundsVolume.get(),
+                        config.foliageSoundsVolume.get()
                 ),
-                String.format("Entities[H: %s%%, P: %s%%], Players[U: %s%%, T: %s%% ]",
-                        config.hostileEntitiesVolume,
-                        config.passiveEntitiesVolume,
-                        config.clientPlayerVolume,
-                        config.otherPlayerVolume
+                String.format("Entities[Hostile: %s%%, Passive: %s%%], Players[Client: %s%%, Other: %s%% ], ",
+                        config.hostileEntitiesVolume.get(),
+                        config.passiveEntitiesVolume.get(),
+                        config.clientPlayerVolume.get(),
+                        config.otherPlayerVolume.get()
                 ),
+                String.format("Max Targets: %s", config.getMaxSteppingEntities()),
+                String.format("Unique Sounds Being Played: %s", engine.getSoundsPlayedLastTick()),
                 String.format("Stepping Mode: %s, Targeting Mode: %s, Footwear: %s", config.getLocomotion() == Locomotion.NONE
                         ? String.format("AUTO (%sDETECTED %s%s)", ChatFormatting.BOLD, Locomotion.forPlayer(client.player, Locomotion.NONE), ChatFormatting.RESET)
                         : config.getLocomotion(), config.getEntitySelector(), config.getEnabledFootwear()),
-                String.format("Data Loaded: B%s P%s G%s",
-                        engine.getIsolator().blocks(EntityTypes.PLAYER).getSubstrates().size(),
-                        engine.getIsolator().primitives().getSubstrates().size(),
-                        engine.getIsolator().golems().getSubstrates().size()
-                ),
                 String.format("Has Resource Pack: %s%s", engine.hasData() ? ChatFormatting.GREEN : ChatFormatting.RED, engine.hasData())
         ));
 
