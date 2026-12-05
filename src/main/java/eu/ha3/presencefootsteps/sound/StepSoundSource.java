@@ -2,19 +2,22 @@ package eu.ha3.presencefootsteps.sound;
 
 import java.util.Optional;
 
+import org.jetbrains.annotations.Nullable;
+
 import eu.ha3.presencefootsteps.PresenceFootsteps;
-import eu.ha3.presencefootsteps.sound.generator.Locomotion;
 import eu.ha3.presencefootsteps.sound.generator.StepSoundGenerator;
 import net.minecraft.world.entity.LivingEntity;
 
 public interface StepSoundSource {
-    Optional<StepSoundGenerator> getStepGenerator(SoundEngine engine);
+    @Nullable
+    StepSoundGenerator getStepGenerator(SoundEngine engine);
 
     boolean isStepBlocked();
 
     final class Container implements StepSoundSource {
-        private Locomotion locomotion;
         private Optional<StepSoundGenerator> stepSoundGenerator;
+        @Nullable
+        private Isolator cachedIsolator;
 
         private final LivingEntity entity;
 
@@ -23,14 +26,14 @@ public interface StepSoundSource {
         }
 
         @Override
-        public Optional<StepSoundGenerator> getStepGenerator(SoundEngine engine) {
-            Locomotion loco = engine.getIsolator().locomotions().lookup(entity);
+        public StepSoundGenerator getStepGenerator(SoundEngine engine) {
+            Isolator iso = engine.getIsolator();
 
-            if (stepSoundGenerator == null || loco != locomotion) {
-                locomotion = loco;
-                stepSoundGenerator = loco.supplyGenerator(entity, engine);
+            if (stepSoundGenerator == null || iso != cachedIsolator) {
+                cachedIsolator = iso;
+                stepSoundGenerator = iso.locomotions().lookup(entity).supplyGenerator(entity, engine);
             }
-            return stepSoundGenerator;
+            return stepSoundGenerator.orElse(null);
         }
 
         @Override
@@ -39,7 +42,7 @@ public interface StepSoundSource {
                 return false; // We don't block server-produced sound because this can impact other players in lan games if their config/mod install doesn't match
             }
             SoundEngine engine = PresenceFootsteps.getInstance().getEngine();
-            return engine.isEnabledFor(entity) && getStepGenerator(engine).isPresent();
+            return engine.isEnabledFor(entity) && getStepGenerator(engine) != null;
         }
     }
 }

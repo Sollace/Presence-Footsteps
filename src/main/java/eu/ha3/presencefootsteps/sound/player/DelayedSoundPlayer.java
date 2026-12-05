@@ -47,13 +47,13 @@ public class DelayedSoundPlayer implements SoundPlayer {
     public void think() {
         currentTime = System.currentTimeMillis();
 
-        if (pending.isEmpty() || currentTime < nextPlayTime) {
-            return;
+        if (!pending.isEmpty() && currentTime >= nextPlayTime) {
+            nextPlayTime = Long.MAX_VALUE;
+
+            pending.removeIf(PendingSound::tick);
         }
 
-        nextPlayTime = Long.MAX_VALUE;
-
-        pending.removeIf(PendingSound::tick);
+        immediate.think();
     }
 
     private class PendingSound {

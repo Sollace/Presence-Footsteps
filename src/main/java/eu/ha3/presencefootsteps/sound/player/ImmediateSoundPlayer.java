@@ -1,8 +1,13 @@
 package eu.ha3.presencefootsteps.sound.player;
 
+import java.util.Objects;
 import java.util.Random;
 
+import org.jetbrains.annotations.Nullable;
+
 import eu.ha3.presencefootsteps.util.PlayerUtil;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -25,6 +30,8 @@ public final class ImmediateSoundPlayer implements SoundPlayer {
     private final Random random = new Random();
     private final SoundEngine engine;
 
+    private final Int2ObjectMap<UncappedSoundInstance> bufferedSounds = new Int2ObjectOpenHashMap<>();
+
     public ImmediateSoundPlayer(SoundEngine engine) {
         this.engine = engine;
     }
@@ -45,37 +52,69 @@ public final class ImmediateSoundPlayer implements SoundPlayer {
         volume *= engine.getVolumeForSource(location);
         pitch /= ((PlayerUtil.getScale(location) - 1) * 0.6F) + 1;
 
-        StepSoundGenerator generator = ((StepSoundSource) location).getStepGenerator(engine).orElse(null);
+        @Nullable
+        StepSoundGenerator generator = ((StepSoundSource) location).getStepGenerator(engine);
         if (generator != null) {
             float tickDelta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             volume *= generator.getLocalVolume(tickDelta);
             pitch *= generator.getLocalPitch(tickDelta);
         }
 
-        SoundManager sm = mc.getSoundManager();
         Identifier soundid = PresenceFootsteps.withDefaultNamespace(soundName);
         if (!PlayerUtil.isClientPlayer(location)) {
-            soundid = UncappedSoundInstance.getMonoSoundId(soundid, sm);
+            soundid = UncappedSoundInstance.getMonoSoundId(soundid, mc.getSoundManager());
         }
-        SimpleSoundInstance sound = new UncappedSoundInstance(soundid, volume, pitch, location);
+        UncappedSoundInstance sound = new UncappedSoundInstance(soundid, volume, pitch, location, distance);
 
-        if (distance > 100) {
-            sm.playDelayed(sound, (int) Math.floor(Math.sqrt(distance) / 2));
-        } else {
-            sm.play(sound);
+        bufferedSounds.compute(sound.getUniqueId(), (_, existing) -> {
+            return existing == null || sound.distance < existing.distance ? sound : existing;
+        });
+    }
+
+    @Override
+    public void think() {
+        int soundsPlayed = bufferedSounds.size();
+        engine.setSoundsPlayed(soundsPlayed);
+        if (soundsPlayed == 0) {
+            return;
         }
+        SoundManager sm = Minecraft.getInstance().getSoundManager();
+        bufferedSounds.values().forEach(sound -> {
+            if (sound.delay > 100) {
+                sm.playDelayed(sound, sound.delay);
+            } else {
+                sm.play(sound);
+            }
+        });
+
+        bufferedSounds.clear();
     }
 
     public static class UncappedSoundInstance extends SimpleSoundInstance {
-        public UncappedSoundInstance(Identifier soundId, float volume, float pitch, Entity entity) {
+        protected final double distance;
+        protected final int delay;
+
+        public UncappedSoundInstance(Identifier soundId, float volume, float pitch, Entity entity, double distance) {
             super(soundId,
                     entity.getSoundSource(),
-                    volume, pitch, SoundInstance.createUnseededRandom(), false, 0,
+                    volume, pitch, entity.getRandom(), false, 0,
                     SoundInstance.Attenuation.LINEAR,
                     entity.getX(),
                     entity.getY(),
                     entity.getZ(),
                     false);
+            this.distance = distance;
+            this.delay = distance > 100 ? (int) Math.floor(Math.sqrt(distance) / 2) : 0;
+        }
+
+        public int getUniqueId() {
+            return Objects.hash(
+                    getIdentifier(),
+                    getSource(),
+                    (int)(volume / 10), (int)pitch / 100, (int)getX() / 10, (int)getY() / 10, (int)getZ() / 10,
+                    isRelative(),
+                    delay
+            );
         }
 
         public float getMaxVolume() {
