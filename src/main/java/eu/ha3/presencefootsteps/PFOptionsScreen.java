@@ -67,7 +67,7 @@ class PFOptionsScreen extends GameGui {
 
         PFConfig config = PresenceFootsteps.getInstance().getConfig();
 
-        getChildElements().add(content);
+        addRenderableWidget(content);
 
         addButton(new Label(width / 2, 10)).setCentered().getStyle().setText(getTitle());
 
@@ -248,9 +248,9 @@ class PFOptionsScreen extends GameGui {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
-        super.extractRenderState(context, mouseX, mouseY, tickDelta);
-        content.extractRenderState(context, mouseX, mouseY, tickDelta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        content.extractRenderState(context);
     }
 
     static Function<AbstractSlider<Float>, Component> formatVolume(String key) {

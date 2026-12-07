@@ -5,7 +5,6 @@ import eu.ha3.presencefootsteps.sound.State;
 import eu.ha3.presencefootsteps.util.PlayerUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -119,7 +118,7 @@ public class MotionTracker {
         variator.RUNNING_RAMPUP_END = 0.022F;
         double relativeSpeed = getHorizontalSpeed() + (getMotionY() * getMotionY()) - variator.RUNNING_RAMPUP_BEGIN;
         double maxSpeed = variator.RUNNING_RAMPUP_END - variator.RUNNING_RAMPUP_BEGIN;
-        return (float)Mth.clamp(relativeSpeed / maxSpeed, 0, 1);
+        return (float)Math.clamp(relativeSpeed / maxSpeed, 0, 1);
     }
 
     private void accumulateSimulatedDistance(LivingEntity ply, boolean flying) {

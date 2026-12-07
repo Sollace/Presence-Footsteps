@@ -15,7 +15,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 public interface BlockReport {
     static CompletableFuture<?> execute(Reportable reportable, String baseName, boolean full) {
@@ -63,7 +63,7 @@ public interface BlockReport {
     }
 
     interface Reportable {
-        void writeToReport(boolean full, JsonObjectWriter writer, Map<String, SoundType> groups) throws IOException;
+        void writeToReport(boolean full, JsonObjectWriter writer, Map<String, BlockSoundSet> groups) throws IOException;
     }
 
     interface UnsafeConsumer<T> {

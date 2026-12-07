@@ -13,7 +13,6 @@ import eu.ha3.presencefootsteps.config.VolumeOption;
 import eu.ha3.presencefootsteps.sound.generator.Locomotion;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 
 public class PFConfig extends Config {
@@ -199,11 +198,11 @@ public class PFConfig extends Config {
     }
 
     public int getGlobalVolume() {
-        return Mth.clamp(volume.get(), 0, 100);
+        return Math.clamp(volume.get(), 0, 100);
     }
 
     public int getRunningVolumeIncrease() {
-        return Mth.clamp(runningVolumeIncrease.get(), -100, 100);
+        return Math.clamp(runningVolumeIncrease.get(), -100, 100);
     }
 
     public float setGlobalVolume(float volume) {

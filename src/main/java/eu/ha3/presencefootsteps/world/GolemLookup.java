@@ -10,7 +10,7 @@ import eu.ha3.presencefootsteps.util.JsonObjectWriter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 public class GolemLookup extends AbstractSubstrateLookup<EntityType<?>> {
     public GolemLookup(JsonObject json) {
@@ -27,7 +27,7 @@ public class GolemLookup extends AbstractSubstrateLookup<EntityType<?>> {
         return EntityType.getKey(key);
     }
 
-    public static void writeToReport(Lookup<EntityType<?>> lookup, boolean full, JsonObjectWriter writer, Map<String, SoundType> groups) throws IOException {
+    public static void writeToReport(Lookup<EntityType<?>> lookup, boolean full, JsonObjectWriter writer, Map<String, BlockSoundSet> groups) throws IOException {
         writer.each(BuiltInRegistries.ENTITY_TYPE, type -> {
             if (full || !lookup.contains(type)) {
                 writer.object(EntityType.getKey(type).toString(), () -> {

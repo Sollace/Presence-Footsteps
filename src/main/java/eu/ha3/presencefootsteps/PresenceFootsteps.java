@@ -7,9 +7,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryNoop;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -126,8 +127,8 @@ public class PresenceFootsteps implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(debugToggleKeyBinding);
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(SoundEngine.ID, engine);
-        DebugScreenEntries.register(PFDebugHud.ID, debugHud);
-        DebugScreenEntries.register(SoundEngine.DEBUG_VISUALISER_ID, new DebugEntryNoop());
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, PFDebugHud.ID, debugHud);
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, SoundEngine.DEBUG_VISUALISER_ID, new DebugEntryNoop());
     }
 
     private void onTick(Minecraft client) {

@@ -1,5 +1,7 @@
 package eu.ha3.presencefootsteps.sound.generator;
 
+import java.util.Optional;
+
 import org.jetbrains.annotations.Nullable;
 import com.google.common.base.MoreObjects;
 
@@ -18,8 +20,10 @@ import eu.ha3.presencefootsteps.world.SoundsKey;
 import eu.ha3.presencefootsteps.world.Substrates;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -353,11 +357,14 @@ class TerrestrialStepSoundGenerator implements StepSoundGenerator {
 
             Equippable equipable = entity.getItemBySlot(EquipmentSlot.FEET).get(DataComponents.EQUIPPABLE);
             if (equipable != null) {
-                SoundsKey bootSound = engine.getIsolator().primitives().getAssociation(equipable.equipSound().value(), Substrates.DEFAULT);
-                if (bootSound.isEmitter()) {
-                    engine.getIsolator().acoustics().playStep(association, eventType, Options.singular("volume_percentage", 0.5F));
-                    engine.getIsolator().acoustics().playAcoustic(entity, bootSound, eventType, Options.EMPTY);
-                    return;
+                Optional<Holder<SoundEvent>> equipSound = equipable.equipSound();
+                if (equipSound.isPresent()) {
+                    SoundsKey bootSound = engine.getIsolator().primitives().getAssociation(equipSound.get().value(), Substrates.DEFAULT);
+                    if (bootSound.isEmitter()) {
+                        engine.getIsolator().acoustics().playStep(association, eventType, Options.singular("volume_percentage", 0.5F));
+                        engine.getIsolator().acoustics().playAcoustic(entity, bootSound, eventType, Options.EMPTY);
+                        return;
+                    }
                 }
             }
         }

@@ -5,7 +5,7 @@ import eu.ha3.presencefootsteps.sound.SoundEngine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -74,7 +74,7 @@ public final class AssociationPool {
             }
         }
 
-        BlockState baseState = DerivedBlock.getBaseOf(state);
+        BlockState baseState = DerivedBlock.getBaseOf(state, entity.level());
 
         if (state.isAir()) {
             return SoundsKey.UNASSIGNED;
@@ -102,7 +102,11 @@ public final class AssociationPool {
         if (Substrates.isSupplimentary(substrate)) {
             return false;
         }
-        SoundType sounds = state.getSoundType();
-        return (association = engine.getIsolator().primitives().getAssociation(sounds.getStepSound(), PrimitiveLookup.getSubstrate(sounds))).isResult();
+        BlockSoundSet sounds = state.getSounds(entity.level());
+        var stepSound = sounds.stepSound();
+        if (!stepSound.isPresent()) {
+            return false;
+        }
+        return (association = engine.getIsolator().primitives().getAssociation(stepSound.get().value(), PrimitiveLookup.getSubstrate(sounds))).isResult();
     }
 }

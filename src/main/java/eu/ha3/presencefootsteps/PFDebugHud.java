@@ -12,12 +12,14 @@ import eu.ha3.presencefootsteps.world.SoundsKey;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugGroups;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
@@ -29,7 +31,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public class PFDebugHud implements DebugScreenEntry {
-    public static final Identifier ID = PresenceFootsteps.id("presence_footsteps_sounds");
+    public static final ResourceKey<DebugScreenEntry> ID = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, PresenceFootsteps.id("presence_footsteps_sounds"));
 
     private final SoundEngine engine;
 
@@ -48,7 +50,7 @@ public class PFDebugHud implements DebugScreenEntry {
 
         PFConfig config = engine.getConfig();
 
-        finalList.addToGroup(DebugScreenEntries.SOUND_MOOD, List.of(
+        finalList.addToGroup(DebugGroups.MISC, List.of(
                 "",
                 ChatFormatting.UNDERLINE + "Presence Footsteps " + FabricLoader.getInstance().getModContainer("presencefootsteps").get().getMetadata().getVersion(),
                 String.format("Enabled: %s, Multiplayer: %s, Running: %s", config.getEnabled(), config.getEnabledMP(), engine.isRunning(client)),
@@ -76,34 +78,36 @@ public class PFDebugHud implements DebugScreenEntry {
             BlockState state = client.level.getBlockState(pos);
             BlockPos above = pos.above();
 
-            BlockState base = DerivedBlock.getBaseOf(state);
+            BlockState base = DerivedBlock.getBaseOf(state, client.level);
             boolean hasRain = client.level.isRaining() && client.level.getBiome(above).value().getPrecipitationAt(above, client.level.getSeaLevel()) == Biome.Precipitation.RAIN;
             boolean hasLava = client.level.getBlockState(above).getFluidState().is(FluidTags.LAVA);
             boolean hasWater = client.level.isRainingAt(above)
                     || state.getFluidState().is(FluidTags.WATER)
                     || client.level.getBlockState(above).getFluidState().is(FluidTags.WATER);
 
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_BLOCK_STATE, List.of("", ChatFormatting.UNDERLINE + "Targeted Block Sounds Like"));
+            finalList.addToGroup(DebugGroups.LOOKING_AT_BLOCK, List.of("", ChatFormatting.UNDERLINE + "Targeted Block Sounds Like"));
 
             if (!base.isAir()) {
-                finalList.addToGroup(DebugScreenEntries.LOOKING_AT_BLOCK_STATE, BuiltInRegistries.BLOCK.getKey(base.getBlock()).toString());
+                finalList.addToGroup(DebugGroups.LOOKING_AT_BLOCK, BuiltInRegistries.BLOCK.getKey(base.getBlock()).toString());
             }
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_BLOCK_STATE, List.of(
-                    String.format(Locale.ENGLISH, "Primitive Key: %s", PrimitiveLookup.getKey(state.getSoundType())),
+            var sounds = state.getSounds(client.level);
+            var stepSound = sounds.stepSound().map(Holder::value).orElse(null);
+            finalList.addToGroup(DebugGroups.LOOKING_AT_BLOCK, List.of(
+                    String.format(Locale.ENGLISH, "Primitive Key: %s", PrimitiveLookup.getKey(sounds)),
                     "Surface Condition: " + (
                             hasLava ? ChatFormatting.RED + "LAVA"
                                     : hasWater ? ChatFormatting.BLUE + "WET"
                                     : hasRain ? ChatFormatting.GRAY + "SHELTERED" : ChatFormatting.GRAY + "DRY"
                     )
             ));
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_BLOCK_STATE, renderSoundList("Step Sounds[B]", engine.getIsolator().blocks(EntityTypes.PLAYER).getAssociations(state)));
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_BLOCK_STATE, renderSoundList("Step Sounds[P]", engine.getIsolator().primitives().getAssociations(state.getSoundType().getStepSound())));
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_BLOCK_STATE, "");
+            finalList.addToGroup(DebugGroups.LOOKING_AT_BLOCK, renderSoundList("Step Sounds[B]", engine.getIsolator().blocks(EntityTypes.PLAYER).getAssociations(state)));
+            finalList.addToGroup(DebugGroups.LOOKING_AT_BLOCK, renderSoundList("Step Sounds[P]", stepSound == null ? Map.of() : engine.getIsolator().primitives().getAssociations(stepSound)));
+            finalList.addToGroup(DebugGroups.LOOKING_AT_BLOCK, "");
         }
 
         if (client.hitResult instanceof EntityHitResult ehr && ehr.getEntity() != null) {
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_ENTITY, String.format("Targeted Entity Step Mode: %s", engine.getIsolator().locomotions().lookup(ehr.getEntity())));
-            finalList.addToGroup(DebugScreenEntries.LOOKING_AT_ENTITY, renderSoundList("Step Sounds[G]", engine.getIsolator().golems().getAssociations(ehr.getEntity().getType())));
+            finalList.addToGroup(DebugGroups.LOOKING_AT_ENTITY, String.format("Targeted Entity Step Mode: %s", engine.getIsolator().locomotions().lookup(ehr.getEntity())));
+            finalList.addToGroup(DebugGroups.LOOKING_AT_ENTITY, renderSoundList("Step Sounds[G]", engine.getIsolator().golems().getAssociations(ehr.getEntity().getType())));
         }
     }
 

@@ -5,11 +5,12 @@ import eu.ha3.presencefootsteps.util.JsonObjectWriter;
 import it.unimi.dsi.fastutil.objects.*;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.MappingResolver;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -78,14 +79,14 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
         return substrates.isEmpty();
     }
 
-    public static void writeToReport(Lookup<BlockState> lookup, boolean full, JsonObjectWriter writer, Map<String, SoundType> groups) throws IOException {
+    public static void writeToReport(Lookup<BlockState> lookup, boolean full, JsonObjectWriter writer, Map<String, BlockSoundSet> groups) throws IOException {
         writer.each(BuiltInRegistries.BLOCK, block -> {
             BlockState state = block.defaultBlockState();
 
-            var group = state.getSoundType();
-            if (group != null && group.getStepSound() != null) {
-                String substrate = String.format(Locale.ENGLISH, "%.2f_%.2f", group.volume, group.pitch);
-                groups.put(group.getStepSound().location().toString() + "@" + substrate, group);
+            var group = state.getSounds(Minecraft.getInstance().level);
+            if (group != null && group.stepSound().isPresent()) {
+                String substrate = String.format(Locale.ENGLISH, "%.2f_%.2f", group.volume(), group.pitch());
+                groups.put(group.stepSound().get().value().location().toString() + "@" + substrate, group);
             }
 
             boolean excludeFromExport = false;
@@ -120,14 +121,14 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
         });
     }
 
-    private static String getSoundData(@Nullable SoundType group) {
+    private static String getSoundData(@Nullable BlockSoundSet group) {
         if (group == null) {
             return "NULL";
         }
-        if (group.getStepSound() == null) {
+        if (group.stepSound().isEmpty()) {
             return "NO_SOUND";
         }
-        return group.getStepSound().location().getPath();
+        return group.stepSound().get().value().location().getPath();
     }
 
     private static String getClassData(BlockState state) {

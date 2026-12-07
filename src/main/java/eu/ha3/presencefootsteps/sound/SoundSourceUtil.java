@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -36,6 +37,6 @@ public final class SoundSourceUtil {
 
     public static @Nullable SoundEvent getStepSoundAtPosition(BlockPos pos) {
         @Nullable ClientLevel world = Minecraft.getInstance().level;
-        return world == null ? null : world.getBlockState(pos).getSoundType().getStepSound();
+        return world == null ? null : world.getBlockState(pos).getSounds(world).stepSound().map(Holder::value).orElse(null);
     }
 }

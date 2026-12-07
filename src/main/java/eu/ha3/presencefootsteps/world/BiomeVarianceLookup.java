@@ -11,7 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import eu.ha3.presencefootsteps.util.JsonObjectWriter;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 public class BiomeVarianceLookup implements Index<Identifier, BiomeVarianceLookup.BiomeVariance> {
     private final Map<Identifier, BiomeVariance> entries = new HashMap<>();
@@ -36,7 +36,7 @@ public class BiomeVarianceLookup implements Index<Identifier, BiomeVarianceLooku
     }
 
     @Override
-    public void writeToReport(boolean full, JsonObjectWriter writer, Map<String, SoundType> groups) throws IOException {
+    public void writeToReport(boolean full, JsonObjectWriter writer, Map<String, BlockSoundSet> groups) throws IOException {
     }
 
     public record BiomeVariance(float volume, float pitch) {

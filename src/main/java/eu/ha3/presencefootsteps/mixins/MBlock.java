@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import eu.ha3.presencefootsteps.PresenceFootsteps;
 import eu.ha3.presencefootsteps.api.DerivedBlock;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
@@ -21,10 +22,10 @@ abstract class MAbstractBlock extends BlockBehaviour implements DerivedBlock {
     MAbstractBlock() { super(null); }
 
     @Override
-    public BlockState getBaseBlockState() {
+    public BlockState getBaseBlockState(LevelReader level) {
         Block baseBlock = ((DerivedBlock.Settings)properties).getBaseBlock();
         if (baseBlock == null) {
-            baseBlock = PresenceFootsteps.getInstance().getEngine().getIsolator().heuristics().getMostSimilar((Block)(Object)this);
+            baseBlock = PresenceFootsteps.getInstance().getEngine().getIsolator().heuristics().getMostSimilar((Block)(Object)this, level);
         }
         return (baseBlock == null ? Blocks.AIR : baseBlock).defaultBlockState();
     }
@@ -34,7 +35,7 @@ abstract class MAbstractBlock extends BlockBehaviour implements DerivedBlock {
 abstract class MStairsBlock implements DerivedBlock {
     @Accessor("baseState")
     @Override
-    public abstract BlockState getBaseBlockState();
+    public abstract BlockState getBaseBlockState(LevelReader level);
 }
 
 @Mixin(BlockBehaviour.Properties.class)

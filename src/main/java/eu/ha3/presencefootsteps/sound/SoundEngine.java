@@ -16,10 +16,13 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.sounds.SoundEvent;
@@ -33,7 +36,7 @@ import eu.ha3.presencefootsteps.world.PFSolver;
 
 public class SoundEngine implements PreparableReloadListener {
     public static final Identifier ID = PresenceFootsteps.id("sounds");
-    public static final Identifier DEBUG_VISUALISER_ID = PresenceFootsteps.id("presence_footsteps_sound_visualiser");
+    public static final ResourceKey<DebugScreenEntry> DEBUG_VISUALISER_ID = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, PresenceFootsteps.id("presence_footsteps_sound_visualiser"));
 
     private Isolator isolator = new Isolator(this);
     private final Solver solver = new PFSolver(this);

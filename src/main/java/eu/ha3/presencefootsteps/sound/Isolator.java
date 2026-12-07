@@ -28,7 +28,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
 public record Isolator (
@@ -82,7 +82,7 @@ public record Isolator (
     }
 
     @Override
-    public void writeToReport(boolean full, JsonObjectWriter writer, Map<String, SoundType> groups) throws IOException {
+    public void writeToReport(boolean full, JsonObjectWriter writer, Map<String, BlockSoundSet> groups) throws IOException {
         writer.object(() -> {
             writer.object("blocks", () -> StateLookup.writeToReport(blocks(EntityTypes.PLAYER), full, writer, groups));
             writer.object("golems", () -> GolemLookup.writeToReport(golems(), full, writer, groups));

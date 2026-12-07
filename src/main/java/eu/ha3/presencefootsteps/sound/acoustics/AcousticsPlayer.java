@@ -6,15 +6,18 @@ import eu.ha3.presencefootsteps.sound.State;
 import eu.ha3.presencefootsteps.sound.player.SoundPlayer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import eu.ha3.presencefootsteps.world.Association;
 import eu.ha3.presencefootsteps.world.SoundsKey;
 
 import java.util.Map;
+import java.util.Optional;
 
 public class AcousticsPlayer implements AcousticLibrary {
     private final Map<Identifier, Acoustic> acoustics = new Object2ObjectOpenHashMap<>();
@@ -70,19 +73,19 @@ public class AcousticsPlayer implements AcousticLibrary {
         if (association.state().liquid()) {
             return;
         }
-        SoundType soundType = association.state().getSoundType();
+
         BlockState above = association.source().level().getBlockState(association.pos().above());
+        BlockSoundSet soundType = (above.is(Blocks.SNOW) ? above : association.state()).getSounds(association.source().level());
 
-        if (above.is(Blocks.SNOW)) {
-            soundType = above.getSoundType();
+        Optional<Holder<SoundEvent>> stepSound = soundType.stepSound();
+        if (stepSound.isPresent()) {
+            soundPlayer.playSound(association.source(),
+                    stepSound.get().value().location().toString(),
+                    soundType.volume() * 0.15F,
+                    soundType.pitch(),
+                    options
+            );
         }
-
-        soundPlayer.playSound(association.source(),
-                soundType.getStepSound().location().toString(),
-                soundType.getVolume() * 0.15F,
-                soundType.getPitch(),
-                options
-        );
     }
 
     @Override

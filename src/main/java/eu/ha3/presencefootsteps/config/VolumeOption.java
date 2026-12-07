@@ -4,8 +4,6 @@ import com.minelittlepony.common.client.gui.IField.IChangeCallback;
 import com.minelittlepony.common.util.settings.Config;
 import com.minelittlepony.common.util.settings.Setting;
 
-import net.minecraft.util.Mth;
-
 public class VolumeOption implements IChangeCallback<Float> {
 
     private final Config config;
@@ -17,7 +15,7 @@ public class VolumeOption implements IChangeCallback<Float> {
     }
 
     public int get() {
-        return Mth.clamp(value.get(), 0, 100);
+        return Math.clamp(value.get(), 0, 100);
     }
 
     public float getPercentage() {
