@@ -1,5 +1,6 @@
 package eu.ha3.presencefootsteps.sound;
 
+import java.lang.ref.WeakReference;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +19,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -38,8 +40,13 @@ public class SoundEngine implements PreparableReloadListener {
     public static final Identifier ID = PresenceFootsteps.id("sounds");
     public static final ResourceKey<DebugScreenEntry> DEBUG_VISUALISER_ID = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, PresenceFootsteps.id("presence_footsteps_sound_visualiser"));
 
+    private static final int MAX_CACHE_TIME = 5;
+
+    private int tickCounter;
+    private WeakReference<ClientLevel> level = new WeakReference<>(null);
+
     private Isolator isolator = new Isolator(this);
-    private final Solver solver = new PFSolver(this);
+    private final PFSolver solver = new PFSolver(this);
     final ImmediateSoundPlayer soundPlayer = new ImmediateSoundPlayer(this);
 
     private final PFConfig config;
@@ -128,6 +135,12 @@ public class SoundEngine implements PreparableReloadListener {
 
     public void onFrame(Minecraft client, Entity cameraEntity) {
         if (isRunning(client)) {
+            tickCounter = (tickCounter + 1) % MAX_CACHE_TIME;
+            if (tickCounter == 0 || client.level != level.get()) {
+                level = new WeakReference<>(client.level);
+                solver.clearCaches();
+            }
+
             this.cameraEntity = cameraEntity;
             targetSelector.getTargets().forEach(e -> {
                 try {
