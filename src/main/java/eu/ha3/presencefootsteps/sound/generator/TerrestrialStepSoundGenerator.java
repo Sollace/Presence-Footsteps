@@ -1,5 +1,7 @@
 package eu.ha3.presencefootsteps.sound.generator;
 
+import java.util.Objects;
+
 import org.jetbrains.annotations.Nullable;
 import com.google.common.base.MoreObjects;
 
@@ -23,6 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.equipment.Equippable;
 
 class TerrestrialStepSoundGenerator implements StepSoundGenerator {
@@ -63,11 +66,21 @@ class TerrestrialStepSoundGenerator implements StepSoundGenerator {
     private final Lerp biomePitch = new Lerp();
     private final Lerp biomeVolume = new Lerp();
 
+    private int initCountdown = 1;
+
+    @Nullable
+    private BlockPos lastBiomePosition;
+    @Nullable
+    private BiomeVarianceLookup.BiomeVariance variance;
+
     public TerrestrialStepSoundGenerator(LivingEntity entity, SoundEngine engine, Modifier<TerrestrialStepSoundGenerator> modifier) {
         this.entity = entity;
         this.engine = engine;
         this.modifier = modifier;
         this.associations = new AssociationPool(entity, engine);
+        if (!(entity instanceof Player)) {
+            this.initCountdown += entity.getRandom().nextInt(5);
+        }
     }
 
     @Override
@@ -87,18 +100,25 @@ class TerrestrialStepSoundGenerator implements StepSoundGenerator {
 
     @Override
     public void generateFootsteps() {
-        BiomeVarianceLookup.BiomeVariance variance = entity.level().getBiome(entity.blockPosition()).unwrapKey().map(ResourceKey::identifier).map(key -> {
-            return engine.getIsolator().biomes().lookup(key);
-        }).orElse(BiomeVarianceLookup.BiomeVariance.DEFAULT);
+        variance = variance == null || !Objects.equals(entity.blockPosition(), lastBiomePosition) ? entity.level()
+                .getBiome(entity.blockPosition())
+                .unwrapKey()
+                .map(ResourceKey::identifier).map(key -> engine.getIsolator().biomes().lookup(key))
+                .orElse(BiomeVarianceLookup.BiomeVariance.DEFAULT) : variance;
+        lastBiomePosition = entity.blockPosition();
 
         biomePitch.update(variance.pitch(), 0.01F);
         biomeVolume.update(variance.volume(), 0.01F);
 
         motionTracker.simulateMotionData(entity);
-        simulateFootsteps();
-        simulateAirborne();
-        simulateBrushes();
-        simulateStationary();
+        if (initCountdown > 0) {
+            initCountdown--;
+        } else {
+            simulateFootsteps();
+            simulateAirborne();
+            simulateBrushes();
+            simulateStationary();
+        }
         lastFallDistance = motionTracker.getFallDistance();
     }
 
