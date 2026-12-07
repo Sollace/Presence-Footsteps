@@ -26,11 +26,14 @@ public class PFSolver implements Solver {
 
     private final SoundEngine engine;
 
-    private long lastUpdateTime;
     private final Long2ObjectOpenHashMap<Association> associationCache = new Long2ObjectOpenHashMap<>();
 
     public PFSolver(SoundEngine engine) {
         this.engine = engine;
+    }
+
+    public void clearCaches() {
+        associationCache.clear();
     }
 
     private BlockState getBlockStateAt(Entity entity, BlockPos pos) {
@@ -111,12 +114,6 @@ public class PFSolver implements Solver {
             if (vel.lengthSqr() != 0 && Math.abs(vel.y) < 0.004) {
                 return Association.NOT_EMITTER; // Don't play sounds on every tiny bounce
             }
-        }
-
-        long time = ply.level().getGameTime();
-        if (time != lastUpdateTime) {
-            lastUpdateTime = time;
-            associationCache.clear();
         }
 
         Association cached = associationCache.get(footPos.asLong());
