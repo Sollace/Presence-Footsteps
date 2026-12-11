@@ -1,6 +1,5 @@
 package eu.ha3.presencefootsteps.sound;
 
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -29,10 +28,7 @@ public final class FootstepsTargetSelector {
     private final Predicate<Entity> playerPredicate = this::test;
     private final Predicate<Entity> entityPredicate = playerPredicate.and(e -> !(e instanceof Player));
 
-    private final Comparator<Entity> idSort = Comparator.comparingInt(Entity::getId);
-
     private final Set<SoundSource> sources = new HashSet<>();
-    private final Predicate<? super Entity> overlapSelector = e -> sources.add(new SoundSource(e.getType(), e.blockPosition()));
 
     public FootstepsTargetSelector(SoundEngine engine) {
         this.engine = engine;
