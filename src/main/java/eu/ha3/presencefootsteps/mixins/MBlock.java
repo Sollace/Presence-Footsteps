@@ -34,8 +34,12 @@ abstract class MAbstractBlock extends BlockBehaviour implements DerivedBlock {
 @Mixin(StairBlock.class)
 abstract class MStairsBlock implements DerivedBlock {
     @Accessor("baseState")
+    public abstract BlockState getBaseBlockState();
+
     @Override
-    public abstract BlockState getBaseBlockState(LevelReader level);
+    public BlockState getBaseBlockState(LevelReader level) {
+        return getBaseBlockState();
+    }
 }
 
 @Mixin(BlockBehaviour.Properties.class)
