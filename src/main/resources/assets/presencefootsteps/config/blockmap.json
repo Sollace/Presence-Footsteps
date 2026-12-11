@@ -255,6 +255,7 @@
 
 	"#minecraft:wool": "rug",
 	"#minecraft:wool_stairs": "rug",
+	"#minecraft:wool_slabs": "rug",
 
 	"minecraft:dandelion": "NOT_EMITTER",
 
@@ -287,6 +288,7 @@
 	"minecraft:mangrove_slab": "wood",
 	"minecraft:cherry_slab": "wood",
 	"minecraft:pale_oak_slab": "softwood",
+	"minecraft:poplar_slab": "wood",
 
 	"minecraft:stone_slab": "stone",
 	"minecraft:smooth_stone_slab": "marble",
@@ -468,6 +470,20 @@
 	"minecraft:snow_block": "snow",
 	"minecraft:powder_snow": "snow",
 
+	"minecraft:snow_bricks": "snow",
+	"minecraft:snow_brick_slab": "snow",
+	"minecraft:snow_brick_stairs": "snow",
+	"minecraft:snow_brick_wall.bigger": "snow",
+	"minecraft:snow_brick_wall": "NOT_EMITTER",
+
+	"minecraft:packed_ice_brick_slab": "ice",
+	"minecraft:packed_ice_brick_stairs": "ice",
+	"minecraft:packed_ice_brick_wall.bigger": "ice",
+	"minecraft:packed_ice_brick_wall": "NOT_EMITTER",
+
+	"minecraft:ice_crystal": "ice",
+	"minecraft:icicle": "ice",
+	"minecraft:icicle.foliage": "ice",
 	"minecraft:packed_ice": "stone,snow",
 	"#minecraft:ice": "ice",
 
@@ -558,7 +574,7 @@
 	"minecraft:mud_brick_stairs": "brickstone",
 	"minecraft:mud_brick_slab": "brickstone",
 	"minecraft:mud_brick_wall.bigger": "brickstone",
-	"minecraft:mud_brick_wall": "NOT_EMITTED",
+	"minecraft:mud_brick_wall": "NOT_EMITTER",
 
 	"minecraft:spore_blossom": "NOT_EMITTER",
 	"minecraft:hanging_roots": "NOT_EMITTER",
@@ -805,7 +821,7 @@
 	"minecraft:black_glazed_terracotta": "composite",
 
 	"#minecraft:concrete": "stone",
-	"#minecraft:concrete_slab": "stone",
+	"#minecraft:concrete_slabs": "stone",
 	"#minecraft:concrete_stairs": "stone",
 
 	"minecraft:white_concrete_powder": "sand",
