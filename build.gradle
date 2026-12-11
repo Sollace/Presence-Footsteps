@@ -51,6 +51,7 @@ dependencies {
     api "net.fabricmc:fabric-loader:${project.loader_version}"
 
     api fabricApi.module("fabric-api-base", project.fabric_version)
+    api fabricApi.module("fabric-registry-sync-v0", project.fabric_version)
     api fabricApi.module("fabric-lifecycle-events-v1", project.fabric_version)
     api fabricApi.module("fabric-key-mapping-api-v1", project.fabric_version)
     api fabricApi.module("fabric-screen-api-v1", project.fabric_version)
