@@ -2,6 +2,7 @@ package eu.ha3.presencefootsteps.world;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,10 @@ public final class Lookup<T> {
         return !this.data.isEmpty();
     }
 
+    public DataSegment<T> data() {
+        return data;
+    }
+
     /**
      * This will return the appropriate association for the given state and substrate.
      *
@@ -33,19 +38,12 @@ public final class Lookup<T> {
     }
 
     /**
-     * Gets a set of all the substrates this map contains entries for.
-     */
-    public Set<String> getSubstrates() {
-        return data.getSubstrates();
-    }
-
-    /**
      * Gets all the associations for the given state.
      */
     public Map<String, SoundsKey> getAssociations(T state) {
         final Map<String, SoundsKey> result = new Object2ObjectOpenHashMap<>();
 
-        for (String substrate : getSubstrates()) {
+        for (String substrate : data().getSubstrates()) {
             SoundsKey association = getAssociation(state, substrate);
 
             if (association.isResult()) {
@@ -73,7 +71,14 @@ public final class Lookup<T> {
     public interface DataSegment<T> {
         Optional<SoundsKey> getAssociation(T state, String substrate);
 
+        /**
+         * Gets a set of all the substrates this map contains entries for.
+         */
         Set<String> getSubstrates();
+
+        default Stream<Identifier> streamTags() {
+            return Stream.empty();
+        }
 
         boolean contains(T state);
 
@@ -117,6 +122,11 @@ public final class Lookup<T> {
         @Override
         public Set<String> getSubstrates() {
             return substrates;
+        }
+
+        @Override
+        public Stream<Identifier> streamTags() {
+            return entries.stream().flatMap(DataSegment::streamTags).distinct();
         }
 
         @Override

@@ -1,6 +1,7 @@
 package eu.ha3.presencefootsteps.util;
 
 import java.io.IOException;
+import java.util.stream.Stream;
 
 import com.google.gson.stream.JsonWriter;
 
@@ -63,6 +64,13 @@ public interface JsonObjectWriter extends AutoCloseable {
     default <T> void each(Iterable<T> iterable, WriteConsumer<T> action) throws IOException {
         for (T t : iterable) {
             action.write(t);
+        }
+    }
+
+    default <T> void each(Stream<T> stream, WriteConsumer<T> action) throws IOException {
+        var iter = stream.iterator();
+        while (iter.hasNext()) {
+            action.write(iter.next());
         }
     }
 

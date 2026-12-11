@@ -32,7 +32,7 @@ public class GolemLookup extends AbstractSubstrateLookup<EntityType<?>> {
             if (full || !lookup.contains(type)) {
                 writer.object(EntityType.getKey(type).toString(), () -> {
                     writer.object("associations", () -> {
-                        lookup.getSubstrates().forEach(substrate -> {
+                        lookup.data().getSubstrates().forEach(substrate -> {
                             try {
                                 SoundsKey association = lookup.getAssociation(type, substrate);
                                 if (association.isResult()) {

@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -59,6 +60,11 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
     }
 
     @Override
+    public Stream<Identifier> streamTags() {
+        return substrates.values().stream().flatMap(bucket -> bucket.streamTags()).distinct();
+    }
+
+    @Override
     public boolean contains(BlockState state) {
         for (Bucket substrate : substrates.values()) {
             if (substrate.contains(state)) {
@@ -91,7 +97,7 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
 
             boolean excludeFromExport = false;
             if (!full) {
-                for (String substrate : lookup.getSubstrates()) {
+                for (String substrate : lookup.data().getSubstrates()) {
                     if (!Substrates.WET.equals(substrate)) {
                         excludeFromExport |= lookup.contains(state, substrate);
                         if (excludeFromExport) {
@@ -107,7 +113,7 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
                     writer.field("tags", getTagData(state));
                     writer.field("sound", getSoundData(group));
                     writer.object("associations", () -> {
-                        lookup.getSubstrates().forEach(substrate -> {
+                        lookup.data().getSubstrates().forEach(substrate -> {
                             try {
                                 SoundsKey association = lookup.getAssociation(state, substrate);
                                 if (association.isResult()) {
@@ -118,6 +124,11 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
                     });
                 });
             }
+        });
+        writer.array("missing_tag_references", () -> {
+            writer.each(lookup.data().streamTags().filter(tagId -> !BuiltInRegistries.BLOCK.getTagOrEmpty(TagKey.create(Registries.BLOCK, tagId)).iterator().hasNext()),
+                tagId -> writer.writer().value(tagId.toString()
+            ));
         });
     }
 
@@ -162,6 +173,10 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
             return false;
         }
 
+        default Stream<Identifier> streamTags() {
+            return Stream.empty();
+        }
+
         record Substrate(
                 KeyList wildcards,
                 Map<Identifier, Bucket> blocks,
@@ -169,6 +184,11 @@ public record StateLookup(Map<String, Bucket> substrates) implements Lookup.Data
 
             Substrate(String substrate) {
                 this(new KeyList(), new Object2ObjectLinkedOpenHashMap<>(), new Object2ObjectLinkedOpenHashMap<>());
+            }
+
+            @Override
+            public Stream<Identifier> streamTags() {
+                return tags.keySet().stream();
             }
 
             @Override
